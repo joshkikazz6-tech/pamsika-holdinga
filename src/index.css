@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cinzel', Georgia, serif;
+}
+
+:root {
+  font-family: var(--font-body);
+}
+
+/* Custom smooth scroll and subtle ambient aura */
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 8s ease-in-out infinite;
+}
+
+@keyframes ribbonShimmer {
+  0%, 100% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 15px rgba(235, 180, 80, 0.25));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 25px rgba(235, 180, 80, 0.45));
+  }
+}
+
+.animate-ribbon-shimmer {
+  animation: ribbonShimmer 6s ease-in-out infinite;
+}
