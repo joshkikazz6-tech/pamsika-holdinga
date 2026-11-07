@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 export interface EcosystemService {
   id: string;
   title: string;
@@ -25,7 +20,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Shop the latest fashion trends and styles.',
     fullDescription:
       'Discover the latest fashion trends, clothing, footwear, and accessories. Find styles that express your personality with curated collections, bespoke tailoring, and fast regional delivery.',
-    illustration: '/assets/aistudio/fashion_showcase_artwork.png',
+    illustration: '/assets/images/fashion_showcase.png',
     secondaryButtonText: 'Visit Website',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Haute Couture & Streetwear',
@@ -47,7 +42,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Discover properties and premier real estate opportunities.',
     fullDescription:
       'Discover properties, explore real estate opportunities, and connect with property buyers, sellers, and renters. From prime commercial parcels to luxury residential developments.',
-    illustration: '/src/assets/images/real_estate_showcase_1793984856794.jpg',
+    illustration: '/assets/images/real_estate_showcase.jpg',
     secondaryButtonText: 'Visit Website',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Property & Development',
@@ -69,7 +64,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Explore cutting-edge devices and smart technology products.',
     fullDescription:
       'Explore electronic devices, smartphones, computers, accessories, and technology products. Factory-direct warranties, verified authenticity, and cutting-edge consumer tech.',
-    illustration: '/src/assets/images/electronics_showcase_1793984857201.jpg',
+    illustration: '/assets/images/electronics_showcase.jpg',
     secondaryButtonText: 'Visit Website',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Consumer & Enterprise Tech',
@@ -91,7 +86,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Discover premier vehicles and modern automotive mobility.',
     fullDescription:
       'Discover vehicles and explore opportunities to buy and sell cars, motorcycles, and commercial transport. Certified mechanical inspections, transparent history, and financing.',
-    illustration: '/src/assets/images/motors_showcase_1793984858279.jpg',
+    illustration: '/assets/images/motors_showcase.jpg',
     secondaryButtonText: 'Visit Website',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Automotive & Fleet',
@@ -113,7 +108,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Find your next career opportunity, internship, or scholarship.',
     fullDescription:
       'Find your next opportunity. Explore jobs, internships, scholarships, and career opportunities from Malawi and around the world with verified employer credentials.',
-    illustration: '/src/assets/images/career_showcase_1793984858627.jpg',
+    illustration: '/assets/images/career_showcase.jpg',
     secondaryButtonText: 'Visit Website',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Careers & Talent Network',
@@ -135,7 +130,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Your premier community marketplace for buying and selling.',
     fullDescription:
       'Your marketplace for buying and selling. Discover products, connect with verified sellers, and trade with ease across communities with instant escrow settlements.',
-    illustration: '/src/assets/images/marketplace_showcase_1793984858769.jpg',
+    illustration: '/assets/images/marketplace_showcase.jpg',
     secondaryButtonText: 'Join',
     externalUrl: 'https://pa-msika.onrender.com/',
     category: 'Decentralized Marketplace',

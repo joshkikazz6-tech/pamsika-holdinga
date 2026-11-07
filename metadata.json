@@ -1,6 +1,0 @@
-{
-  "name": "Pa_mSiKa Holdings",
-  "description": "Official Pa_mSiKa Holdings platform featuring the flagship ecosystem, apps, and executive portal.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

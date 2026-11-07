@@ -9,6 +9,18 @@
 
 :root {
   font-family: var(--font-body);
+  /* 1 unit = 1px on the 1672px reference design; scales with viewport */
+  --u: clamp(0.62px, 0.0598vw, 1.15px);
+}
+
+.hero-art {
+  background-image: url('/assets/brand/hero_art.jpg');
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%), linear-gradient(to bottom, transparent 0%, #000 8%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 30%), linear-gradient(to bottom, transparent 0%, #000 8%);
+  mask-composite: intersect;
 }
 
 /* Custom smooth scroll and subtle ambient aura */

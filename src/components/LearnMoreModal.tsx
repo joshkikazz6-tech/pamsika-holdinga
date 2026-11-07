@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
 import { X, ExternalLink, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 import { EcosystemService } from '../types/ecosystem.ts';

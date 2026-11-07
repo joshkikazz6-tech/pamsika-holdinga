@@ -1,12 +1,7 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
 
 interface PaMsikaLogoProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'hero';
   className?: string;
   showText?: boolean;
 }
@@ -21,12 +16,17 @@ export default function PaMsikaLogo({
     sm: 'w-10 h-10',
     md: 'w-13 h-13 sm:w-14 sm:h-14',
     lg: 'w-16 h-16 sm:w-20 sm:h-20',
+    hero: 'w-13 h-13 sm:w-14 sm:h-14 lg:w-[calc(86*var(--u))] lg:h-[calc(86*var(--u))]',
   };
 
   const emblemSize = sizeMap[size] || sizeMap.md;
 
   return (
-    <div className={`flex items-center gap-3.5 select-none ${className}`}>
+    <div
+      className={`flex items-center select-none ${
+        size === 'hero' ? 'gap-3.5 lg:gap-[calc(24*var(--u))]' : 'gap-3.5'
+      } ${className}`}
+    >
       {/* ================= PURE CODE VECTOR EMBLEM ================= */}
       <div
         className={`relative ${emblemSize} shrink-0 rounded-full transition-transform duration-300 group-hover:scale-105`}
@@ -145,12 +145,24 @@ export default function PaMsikaLogo({
       {showText && (
         <div className="flex flex-col text-left">
           {/* Main Brand Wordmark */}
-          <span className="font-black text-[22px] sm:text-[24px] tracking-[-0.03em] leading-tight text-[#111625] dark:text-white transition-colors">
+          <span
+            className={`font-extrabold tracking-[-0.03em] leading-tight text-[#111625] dark:text-white transition-colors ${
+              size === 'hero'
+                ? 'text-[22px] sm:text-[24px] lg:text-[length:calc(29.4*var(--u))]'
+                : 'text-[22px] sm:text-[24px]'
+            }`}
+          >
             Pa_mSiKa
           </span>
 
           {/* Tracked Golden Subtitle */}
-          <span className="text-[10px] sm:text-[10.5px] font-bold tracking-[0.28em] text-[#c59846] leading-none mt-0.5 uppercase">
+          <span
+            className={`font-bold tracking-[0.28em] text-[#c59846] leading-none mt-0.5 uppercase ${
+              size === 'hero'
+                ? 'text-[10px] sm:text-[10.5px] lg:text-[length:calc(17*var(--u))] lg:mt-[calc(4*var(--u))]'
+                : 'text-[10px] sm:text-[10.5px]'
+            }`}
+          >
             HOLDINGS
           </span>
         </div>

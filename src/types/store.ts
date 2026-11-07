@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 export interface PaMsikaApp {
   id: string;
   name: string;
@@ -84,7 +79,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '56.1 MB',
     version: '3.8.4',
     iconBg: 'from-[#7928ca] to-[#ff0080]',
-    iconImage: '/assets/aistudio/fashion_showcase_artwork.png',
+    iconImage: '/assets/images/fashion_showcase.png',
     badgeType: 'Featured',
     platforms: ['iOS', 'Android', 'macOS'],
     description:
@@ -124,7 +119,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '38.8 MB',
     version: '5.1.2',
     iconBg: 'from-[#e8ad52] to-[#c59846]',
-    iconImage: '/src/assets/images/marketplace_showcase_1793984858769.jpg',
+    iconImage: '/assets/images/marketplace_showcase.jpg',
     badgeType: 'Top Rated',
     platforms: ['iOS', 'Android', 'macOS', 'Windows'],
     description:
@@ -198,7 +193,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '34.9 MB',
     version: '2.9.0',
     iconBg: 'from-[#10b981] to-[#059669]',
-    iconImage: '/src/assets/images/career_showcase_1793984858627.jpg',
+    iconImage: '/assets/images/career_showcase.jpg',
     badgeType: 'Trending',
     platforms: ['iOS', 'Android', 'macOS', 'Windows'],
     description:
@@ -233,7 +228,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '64.5 MB',
     version: '3.1.0',
     iconBg: 'from-[#6366f1] to-[#a855f7]',
-    iconImage: '/src/assets/images/real_estate_showcase_1793984856794.jpg',
+    iconImage: '/assets/images/real_estate_showcase.jpg',
     platforms: ['iOS', 'Android', 'macOS', 'Windows'],
     description:
       'Browse premier residential estates, commercial office towers, and surveyed agricultural parcels. Every listing features verified title documentation, cadastral surveys, and escrow deed conveyancing.',
@@ -267,7 +262,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '51.2 MB',
     version: '2.4.3',
     iconBg: 'from-[#ec4899] to-[#8b5cf6]',
-    iconImage: '/src/assets/images/motors_showcase_1793984858279.jpg',
+    iconImage: '/assets/images/motors_showcase.jpg',
     platforms: ['iOS', 'Android', 'macOS', 'Windows'],
     description:
       'Discover certified pre-owned vehicles, luxury imports, motorcycles, and commercial transport fleet. Every vehicle undergoes a strict 150-point mechanical diagnostic with guaranteed title clearance.',
@@ -301,7 +296,7 @@ export const PAMSIKA_APPS: PaMsikaApp[] = [
     size: '46.0 MB',
     version: '3.5.0',
     iconBg: 'from-[#3b82f6] to-[#1d4ed8]',
-    iconImage: '/src/assets/images/electronics_showcase_1793984857201.jpg',
+    iconImage: '/assets/images/electronics_showcase.jpg',
     platforms: ['iOS', 'Android', 'macOS', 'Windows'],
     description:
       'Shop guaranteed authentic laptops, smartphones, enterprise servers, and smart home IoT. Official authorized regional distribution with direct manufacturer replacement warranties.',
