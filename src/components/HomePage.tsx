@@ -139,7 +139,7 @@ export default function HomePage({
               onClick={() => onNavigate('ecosystem')}
               className={`group inline-flex items-center gap-3 h-12 lg:h-14 px-6 lg:px-8 rounded-full bg-[#5219ea] hover:bg-[#4512d1] text-white text-sm lg:text-base font-bold whitespace-nowrap shadow-[0_10px_24px_-6px_rgba(82,25,234,0.5)] hover:shadow-[0_14px_30px_-6px_rgba(82,25,234,0.62)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
             >
-              Explore Ecosystem
+              <span className="text-white" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>Explore Ecosystem</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </button>
 
