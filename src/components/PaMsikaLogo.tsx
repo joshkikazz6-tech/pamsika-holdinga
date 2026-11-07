@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface PaMsikaLogoProps {
-  size?: 'sm' | 'md' | 'lg' | 'hero';
+  size?: 'sm' | 'md' | 'lg' | 'header';
   className?: string;
   showText?: boolean;
 }
@@ -16,7 +16,7 @@ export default function PaMsikaLogo({
     sm: 'w-10 h-10',
     md: 'w-13 h-13 sm:w-14 sm:h-14',
     lg: 'w-16 h-16 sm:w-20 sm:h-20',
-    hero: 'w-13 h-13 sm:w-14 sm:h-14 lg:w-[calc(86*var(--u))] lg:h-[calc(86*var(--u))]',
+    header: 'w-10 h-10 lg:w-11 lg:h-11',
   };
 
   const emblemSize = sizeMap[size] || sizeMap.md;
@@ -24,7 +24,7 @@ export default function PaMsikaLogo({
   return (
     <div
       className={`flex items-center select-none ${
-        size === 'hero' ? 'gap-3.5 lg:gap-[calc(24*var(--u))]' : 'gap-3.5'
+        size === 'header' ? 'gap-2.5 lg:gap-3' : 'gap-3.5'
       } ${className}`}
     >
       {/* ================= PURE CODE VECTOR EMBLEM ================= */}
@@ -146,9 +146,9 @@ export default function PaMsikaLogo({
         <div className="flex flex-col text-left">
           {/* Main Brand Wordmark */}
           <span
-            className={`font-extrabold tracking-[-0.03em] leading-tight text-[#111625] dark:text-white transition-colors ${
-              size === 'hero'
-                ? 'text-[22px] sm:text-[24px] lg:text-[length:calc(29.4*var(--u))]'
+            className={`font-extrabold tracking-[-0.03em] leading-none text-[#111625] dark:text-white transition-colors ${
+              size === 'header'
+                ? 'text-[17px] lg:text-[19px]'
                 : 'text-[22px] sm:text-[24px]'
             }`}
           >
@@ -158,8 +158,8 @@ export default function PaMsikaLogo({
           {/* Tracked Golden Subtitle */}
           <span
             className={`font-bold tracking-[0.28em] text-[#c59846] leading-none mt-0.5 uppercase ${
-              size === 'hero'
-                ? 'text-[10px] sm:text-[10.5px] lg:text-[length:calc(17*var(--u))] lg:mt-[calc(4*var(--u))]'
+              size === 'header'
+                ? 'text-[8.5px] lg:text-[9px] tracking-[0.3em] mt-1'
                 : 'text-[10px] sm:text-[10.5px]'
             }`}
           >
