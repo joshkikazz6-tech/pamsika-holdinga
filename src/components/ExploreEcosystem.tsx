@@ -33,6 +33,9 @@ const focusRing =
 const TOTAL = ECOSYSTEM_SERVICES.length;
 const clamp1 = (n: number) => Math.max(-1, Math.min(1, n));
 
+// Idle time (no click, key press or touch) before the next card shows automatically
+const AUTOPLAY_MS = 10_000;
+
 // Slide-in animation lives here so no other file has to change.
 // Reduced-motion users get no movement at all (including the floating illustration).
 const localCss = `
@@ -67,8 +70,8 @@ export default function ExploreEcosystem({
 
   const step = useCallback((delta: number) => {
     setSlide((s) => {
-      const next = s.index + delta;
-      if (next < 0 || next >= TOTAL) return s;
+      // loops: after the last card comes the first one, before the first comes the last
+      const next = (s.index + delta + TOTAL) % TOTAL;
       return { index: next, dir: delta > 0 ? 'right' : 'left' };
     });
   }, []);
@@ -90,6 +93,29 @@ export default function ExploreEcosystem({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [step, modalService]);
+
+  // Autoplay: after AUTOPLAY_MS without any press, show the next card (and keep looping).
+  // Any click, key press or touch restarts the countdown. Paused while the details dialog
+  // is open, while the tab is hidden, and for users who prefer reduced motion.
+  useEffect(() => {
+    if (modalService) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer = 0;
+    const start = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (document.hidden) start();
+        else step(1); // index changes -> this effect re-runs and restarts the countdown
+      }, AUTOPLAY_MS);
+    };
+    const events = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
+    events.forEach((ev) => window.addEventListener(ev, start, { passive: true }));
+    start();
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, start));
+    };
+  }, [index, modalService, step]);
 
   // Illustration tilt: pointer devices only, no React re-renders, one DOM write per frame,
   // disabled for reduced-motion users.
@@ -146,16 +172,9 @@ export default function ExploreEcosystem({
   const pad = 'px-5 sm:px-8 lg:px-12';
   const animClass = slide.dir === 'right' ? 'eco-in-right' : 'eco-in-left';
 
-  const arrowClass = (disabled: boolean) =>
-    `w-9 h-9 shrink-0 rounded-full flex items-center justify-center border shadow-sm transition-all active:scale-95 ${focusRing} ${
-      disabled
-        ? 'opacity-40 cursor-not-allowed ' +
-          (isDark ? 'bg-slate-800 border-slate-700 text-slate-500' : 'bg-slate-100 border-transparent text-slate-400')
-        : 'cursor-pointer hover:scale-105 ' +
-          (isDark
-            ? 'bg-slate-800 border-slate-700 text-purple-400 hover:bg-slate-700'
-            : 'bg-white/95 border-purple-100/80 text-[#5219ea] hover:bg-white')
-    }`;
+  const arrowClass = `w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white border-2 border-white/30 shadow-[0_6px_16px_-2px_rgba(89,22,236,0.55)] transition-all active:scale-95 hover:scale-105 cursor-pointer ${focusRing} ${
+    isDark ? 'bg-purple-500 hover:bg-purple-400' : 'bg-[#5219ea] hover:bg-[#4512d1]'
+  }`;
 
   return (
     <div
@@ -353,25 +372,24 @@ export default function ExploreEcosystem({
 
       {/* ---------- Pagination: arrows, hint and 6 dots, always on screen ---------- */}
       <footer
-        className={`relative z-20 shrink-0 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 py-1 sm:py-0 sm:h-11 ${pad}`}
+        className={`relative z-20 shrink-0 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 py-1 sm:py-0 sm:h-12 ${pad}`}
       >
         <button
           onClick={() => step(-1)}
-          disabled={index === 0}
           aria-label="Previous service"
           title="Previous service (Left Arrow)"
-          className={`${arrowClass(index === 0)} col-start-1 row-start-2 sm:row-start-1`}
+          className={`${arrowClass} col-start-1 row-start-2 sm:row-start-1`}
         >
-          <ChevronLeft className="w-5 h-5" strokeWidth={2.4} />
+          <ChevronLeft className="w-6 h-6" strokeWidth={3} />
         </button>
 
         <div className="contents sm:flex sm:items-center sm:gap-5 sm:col-start-2 sm:row-start-1 sm:justify-self-center">
           <p
-            className={`col-span-3 row-start-1 justify-self-center sm:col-auto sm:row-auto flex items-center gap-1.5 whitespace-nowrap text-[10.5px] sm:text-[11px] font-semibold select-none ${
-              isDark ? 'text-slate-400' : 'text-slate-500'
+            className={`col-span-3 row-start-1 justify-self-center sm:col-auto sm:row-auto flex items-center gap-1.5 whitespace-nowrap text-[11.5px] max-[350px]:text-[10.5px] sm:text-[13px] font-bold select-none ${
+              isDark ? 'text-slate-100' : 'text-[#141723]'
             }`}
           >
-            <MoveHorizontal className="w-3.5 h-3.5 text-[#5219ea] dark:text-purple-400" aria-hidden="true" />
+            <MoveHorizontal className="w-4 h-4 text-[#5219ea] dark:text-purple-300" strokeWidth={2.8} aria-hidden="true" />
             <span>Swipe or use arrows to explore more services</span>
           </p>
 
@@ -396,8 +414,8 @@ export default function ExploreEcosystem({
                       active
                         ? 'w-7 bg-[#5219ea] shadow-[0_2px_8px_rgba(82,25,234,0.4)]'
                         : isDark
-                        ? 'w-2.5 bg-slate-700'
-                        : 'w-2.5 bg-[#d8ceee]'
+                        ? 'w-2.5 bg-slate-600'
+                        : 'w-2.5 bg-[#c4b6ea]'
                     }`}
                   />
                 </button>
@@ -408,12 +426,11 @@ export default function ExploreEcosystem({
 
         <button
           onClick={() => step(1)}
-          disabled={index === TOTAL - 1}
           aria-label="Next service"
           title="Next service (Right Arrow)"
-          className={`${arrowClass(index === TOTAL - 1)} col-start-3 row-start-2 sm:row-start-1`}
+          className={`${arrowClass} col-start-3 row-start-2 sm:row-start-1`}
         >
-          <ChevronRight className="w-5 h-5" strokeWidth={2.4} />
+          <ChevronRight className="w-6 h-6" strokeWidth={3} />
         </button>
       </footer>
 
