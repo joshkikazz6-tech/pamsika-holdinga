@@ -13,7 +13,7 @@ const routeFromHash = (): Route => {
   if (typeof window === 'undefined') return 'home';
   const h = window.location.hash;
   if (h === '#ecosystem') return 'ecosystem';
-  if (h === '#store' || h === '#download' || h === '#apps') return 'store';
+  if (h === '#store' || h === '#download' || h === '#apps' || h.startsWith('#download/')) return 'store';
   return 'home';
 };
 

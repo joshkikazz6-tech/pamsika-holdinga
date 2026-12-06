@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sun,
   Moon,
@@ -12,6 +12,7 @@ import {
   Pencil,
   Trash2,
   Loader2,
+  Share2,
 } from 'lucide-react';
 import type { AppDownload, PaMsikaApp } from '../types/store.ts';
 import { deleteApp, fetchApps, formatBytes } from '../lib/appsApi.ts';
@@ -36,6 +37,13 @@ const focusRing =
 
 const downloadLabel = (d: AppDownload) =>
   d.platform === 'Android' ? (d.kind === 'file' ? 'Download APK' : 'Download for Android') : d.platform;
+
+const slugFromHash = (): string | null => {
+  const m = window.location.hash.match(/^#download\/([a-z0-9-]{2,60})$/);
+  return m ? m[1] : null;
+};
+
+const shareUrl = (app: PaMsikaApp) => `${window.location.origin}${window.location.pathname}#download/${app.slug}`;
 
 function AppIcon({ app, className }: { app: PaMsikaApp; className: string }) {
   return (
@@ -73,6 +81,15 @@ export default function AppStore({
   const [selected, setSelected] = useState<PaMsikaApp | null>(null);
   const [editing, setEditing] = useState<PaMsikaApp | 'new' | null>(null);
   const [guide, setGuide] = useState<{ app: PaMsikaApp; download: AppDownload } | null>(null);
+  const [hashSlug, setHashSlug] = useState<string | null>(slugFromHash);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2500);
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -88,7 +105,57 @@ export default function AppStore({
     load();
   }, [load, isAdmin]);
 
-  const closeSelected = useCallback(() => setSelected(null), []);
+  const closeSelected = useCallback(() => {
+    setSelected(null);
+    setHashSlug(null);
+    if (window.location.hash.startsWith('#download/')) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#download`);
+    }
+  }, []);
+
+  // Keeps the address bar on a shareable link while an app page is open.
+  const openDetails = (app: PaMsikaApp) => {
+    setSelected(app);
+    window.history.replaceState(null, '', `#download/${app.slug}`);
+  };
+
+  // Someone opened a shared link (#download/app-name): show that app once the list has loaded.
+  useEffect(() => {
+    const onHash = () => setHashSlug(slugFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    if (!hashSlug || status !== 'ready') return;
+    const match = apps.find((a) => a.slug === hashSlug);
+    if (match) {
+      setSelected(match);
+    } else {
+      setHashSlug(null);
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#download`);
+      showToast('That app is not available.');
+    }
+  }, [hashSlug, apps, status, showToast]);
+
+  const shareApp = async (e: React.MouseEvent, app: PaMsikaApp) => {
+    e.stopPropagation();
+    const url = shareUrl(app);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: app.name, text: `Download ${app.name}: ${app.tagline}`, url });
+        return;
+      } catch (err) {
+        if ((err as DOMException).name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Link copied');
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  };
   const closeEditor = useCallback(() => setEditing(null), []);
   const closeGuide = useCallback(() => setGuide(null), []);
 
@@ -115,7 +182,7 @@ export default function AppStore({
   const onGet = (e: React.MouseEvent, app: PaMsikaApp) => {
     e.stopPropagation();
     if (app.downloads.length === 1) startDownload(app, app.downloads[0]);
-    else setSelected(app);
+    else openDetails(app);
   };
 
   const onDelete = async (e: React.MouseEvent, app: PaMsikaApp) => {
@@ -147,6 +214,27 @@ export default function AppStore({
         Get
       </button>
     );
+
+  const shareBtn = (app: PaMsikaApp) => (
+    <button
+      type="button"
+      onClick={(e) => shareApp(e, app)}
+      aria-label={`Share ${app.name}`}
+      title="Share"
+      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer ${focusRing} ${
+        isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-600 hover:bg-slate-100'
+      }`}
+    >
+      <Share2 className="w-4 h-4" />
+    </button>
+  );
+
+  const actions = (app: PaMsikaApp) => (
+    <div className="flex items-center gap-2 shrink-0">
+      {app.published && shareBtn(app)}
+      {getBtn(app)}
+    </div>
+  );
 
   const android = selected?.downloads.find((d) => d.platform === 'Android');
 
@@ -322,7 +410,7 @@ export default function AppStore({
             {/* ---------- Featured banner ---------- */}
             {featured && category === 'All' && !query && (
               <div
-                onClick={() => setSelected(featured)}
+                onClick={() => openDetails(featured)}
                 className={`relative rounded-3xl p-6 sm:p-10 mb-10 border shadow-xl cursor-pointer overflow-hidden ${
                   isDark ? 'bg-gradient-to-r from-purple-950/70 via-slate-900 to-[#121622] border-purple-500/30' : 'bg-gradient-to-r from-purple-50/90 via-white to-amber-50/60 border-purple-100'
                 }`}
@@ -334,11 +422,11 @@ export default function AppStore({
                     <h2 className="text-2xl sm:text-4xl font-black tracking-tight mt-1">{featured.name}</h2>
                     <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">{featured.tagline}</p>
                     <div className="mt-5 flex items-center gap-3">
-                      {getBtn(featured)}
+                      {actions(featured)}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelected(featured);
+                          openDetails(featured);
                         }}
                         className={`px-5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer ${focusRing}`}
                       >
@@ -362,7 +450,7 @@ export default function AppStore({
                 {filtered.map((app) => (
                   <div
                     key={app.id}
-                    onClick={() => setSelected(app)}
+                    onClick={() => openDetails(app)}
                     className={`relative rounded-3xl p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:shadow-xl ${
                       isDark ? 'bg-[#121622]/90 border-slate-700/70 hover:border-purple-500/50' : 'bg-white border-[#ecebf6] hover:border-[#5219ea]/30'
                     }`}
@@ -409,7 +497,7 @@ export default function AppStore({
                           </span>
                         ))}
                       </div>
-                      {getBtn(app)}
+                      {actions(app)}
                     </div>
                   </div>
                 ))}
@@ -478,7 +566,7 @@ export default function AppStore({
                   key={d.id}
                   type="button"
                   onClick={() => {
-                    setSelected(null);
+                    closeSelected();
                     startDownload(selected, d);
                   }}
                   className={`px-6 py-2.5 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white font-bold text-sm shadow-md flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${focusRing}`}
@@ -487,6 +575,18 @@ export default function AppStore({
                   <span>{downloadLabel(d)}</span>
                 </button>
               ))
+            )}
+            {selected.published && (
+              <button
+                type="button"
+                onClick={(e) => shareApp(e, selected)}
+                className={`px-5 py-2.5 rounded-full border font-semibold text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${focusRing} ${
+                  isDark ? 'border-slate-600 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'
+                }`}
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Share</span>
+              </button>
             )}
           </div>
 
@@ -515,6 +615,15 @@ export default function AppStore({
             </div>
           )}
         </ModalShell>
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-xl"
+        >
+          {toast}
+        </div>
       )}
 
       {/* ---------- Install guide ---------- */}
