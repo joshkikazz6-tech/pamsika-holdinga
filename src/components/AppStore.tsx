@@ -4,7 +4,6 @@ import {
   Moon,
   Search,
   Download,
-  ExternalLink,
   ArrowLeft,
   User,
   X,
@@ -13,8 +12,6 @@ import {
   Pencil,
   Trash2,
   Loader2,
-  Copy,
-  Check,
 } from 'lucide-react';
 import type { AppDownload, PaMsikaApp } from '../types/store.ts';
 import { deleteApp, fetchApps, formatBytes } from '../lib/appsApi.ts';
@@ -22,6 +19,7 @@ import { useAuth } from '../lib/AuthContext.tsx';
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import ModalShell from './ModalShell.tsx';
 import AppEditorModal from './AppEditorModal.tsx';
+import InstallGuideModal from './InstallGuideModal.tsx';
 
 interface AppStoreProps {
   onNavigateHome: () => void;
@@ -53,26 +51,6 @@ function AppIcon({ app, className }: { app: PaMsikaApp; className: string }) {
   );
 }
 
-function CopyHash({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        navigator.clipboard?.writeText(value).then(() => {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        });
-      }}
-      aria-label="Copy checksum"
-      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5916ec] dark:text-purple-300 cursor-pointer"
-    >
-      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-      {copied ? 'Copied' : 'Copy'}
-    </button>
-  );
-}
-
 export default function AppStore({
   onNavigateHome,
   onNavigateEcosystem,
@@ -94,6 +72,7 @@ export default function AppStore({
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState<PaMsikaApp | null>(null);
   const [editing, setEditing] = useState<PaMsikaApp | 'new' | null>(null);
+  const [guide, setGuide] = useState<{ app: PaMsikaApp; download: AppDownload } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -111,6 +90,7 @@ export default function AppStore({
 
   const closeSelected = useCallback(() => setSelected(null), []);
   const closeEditor = useCallback(() => setEditing(null), []);
+  const closeGuide = useCallback(() => setGuide(null), []);
 
   const hasApps = apps.length > 0;
   const categories = useMemo(() => ['All', ...Array.from(new Set(apps.map((a) => a.category)))], [apps]);
@@ -125,10 +105,16 @@ export default function AppStore({
     );
   }, [apps, query, category]);
 
-  // One download = start it straight away; several = choose in the details.
+  // Android downloads open the install guide first; its button starts the download.
+  const startDownload = (app: PaMsikaApp, d: AppDownload) => {
+    if (d.platform === 'Android') setGuide({ app, download: d });
+    else window.open(d.url, '_blank', 'noopener,noreferrer');
+  };
+
+  // One download = go straight to it; several = choose in the details.
   const onGet = (e: React.MouseEvent, app: PaMsikaApp) => {
     e.stopPropagation();
-    if (app.downloads.length === 1) window.open(app.downloads[0].url, '_blank', 'noopener,noreferrer');
+    if (app.downloads.length === 1) startDownload(app, app.downloads[0]);
     else setSelected(app);
   };
 
@@ -488,37 +474,21 @@ export default function AppStore({
               </span>
             ) : (
               selected.downloads.map((d) => (
-                <a
+                <button
                   key={d.id}
-                  href={d.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`px-6 py-2.5 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white font-bold text-sm shadow-md flex items-center gap-2 transition-all active:scale-95 ${focusRing}`}
+                  type="button"
+                  onClick={() => {
+                    setSelected(null);
+                    startDownload(selected, d);
+                  }}
+                  className={`px-6 py-2.5 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white font-bold text-sm shadow-md flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${focusRing}`}
                 >
                   <Download className="w-4 h-4" />
                   <span>{downloadLabel(d)}</span>
-                  {d.kind === 'link' && <ExternalLink className="w-3.5 h-3.5 opacity-70" />}
-                </a>
+                </button>
               ))
             )}
           </div>
-
-          {android && (
-            <div className={`mt-6 rounded-2xl p-4 text-xs leading-relaxed ${isDark ? 'bg-slate-800/60' : 'bg-slate-50'}`}>
-              <div className="font-bold text-sm mb-1">Installing on Android</div>
-              <p className="text-slate-600 dark:text-slate-300">
-                Open the downloaded file from your notifications or the Downloads folder and tap Install. If Android asks,
-                allow your browser to install apps from this source.
-              </p>
-              {android.sha256 && (
-                <div className="mt-3">
-                  <div className="text-slate-400">SHA-256 checksum</div>
-                  <div className="font-mono text-[11px] break-all text-slate-600 dark:text-slate-300">{android.sha256}</div>
-                  <CopyHash value={android.sha256} />
-                </div>
-              )}
-            </div>
-          )}
 
           {selected.screenshots.length > 0 && (
             <div className="mt-8">
@@ -546,6 +516,9 @@ export default function AppStore({
           )}
         </ModalShell>
       )}
+
+      {/* ---------- Install guide ---------- */}
+      {guide && <InstallGuideModal isDark={isDark} app={guide.app} download={guide.download} onClose={closeGuide} />}
 
       {/* ---------- Admin: upload / edit ---------- */}
       {isAdmin && editing && (
