@@ -236,7 +236,8 @@ export default function AppStore({
             </p>
             {adminNeedsMfa && (
               <p className="text-xs text-amber-600 dark:text-amber-300 mt-2">
-                Admin tools appear once you sign in with two-factor authentication.
+                Admin tools stay locked until two-factor authentication is on.{' '}
+                <button type="button" onClick={onOpenProfileModal} className="font-semibold underline cursor-pointer">Set up two-factor</button>
               </p>
             )}
           </div>
