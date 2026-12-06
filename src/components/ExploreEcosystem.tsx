@@ -15,6 +15,7 @@ import { ECOSYSTEM_SERVICES, type EcosystemService } from '../types/ecosystem.ts
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import LearnMoreModal from './LearnMoreModal.tsx';
 import { useAuth } from '../lib/AuthContext.tsx';
+import { warmUpMarketplace } from '../lib/marketplace.ts';
 
 interface ExploreEcosystemProps {
   onNavigateHome: () => void;
@@ -60,6 +61,11 @@ export default function ExploreEcosystem({
 
   const [slide, setSlide] = useState<{ index: number; dir: 'left' | 'right' }>({ index: 0, dir: 'right' });
   const [modalService, setModalService] = useState<EcosystemService | null>(null);
+
+  // Starts waking the marketplace so listings load quickly when someone opens Learn More.
+  useEffect(() => {
+    warmUpMarketplace();
+  }, []);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);

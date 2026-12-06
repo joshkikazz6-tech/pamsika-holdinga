@@ -9,12 +9,14 @@ export interface EcosystemService {
   externalUrl: string;
   category: string;
   highlights: string[];
-  stats?: { value: string; label: string }[];
+  /** Shows live marketplace listings for this division. Leave out when it is not on the marketplace. */
+  listings?: { category?: string };
 }
 
 export const ECOSYSTEM_SERVICES: EcosystemService[] = [
   {
     id: 'fashion',
+    listings: { category: 'Fashion' },
     title: 'Pa_mSiKa Fashion',
     displayTitle: ['Pa_mSiKa', 'Fashion'],
     shortDescription: 'Shop the latest fashion trends and styles.',
@@ -29,14 +31,11 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       'Virtual fitting consultations & bespoke tailoring measurements',
       'Sovereign escrow payments & verified authentic quality guarantees',
       'Eco-conscious packaging with carbon-neutral regional logistics'
-    ],
-    stats: [
-      { value: '12,000+', label: 'Curated Designer Pieces' },
-      { value: '48h', label: 'Average Express Delivery' }
     ]
   },
   {
     id: 'real-estate',
+    listings: { category: 'Real Estate' },
     title: 'Pa_mSiKa Real Estate',
     displayTitle: ['Pa_mSiKa', 'Real Estate'],
     shortDescription: 'Discover properties and premier real estate opportunities.',
@@ -51,14 +50,11 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       'Institutional commercial and luxury residential listings',
       'Virtual 3D architectural walk-throughs & drone surveys',
       'End-to-end legal escrow and conveyancing settlement'
-    ],
-    stats: [
-      { value: '$180M+', label: 'Property Portfolio Listed' },
-      { value: '100%', label: 'Title Deed Attestation' }
     ]
   },
   {
     id: 'electronics',
+    listings: { category: 'Electronics' },
     title: 'Pa_mSiKa Electronics',
     displayTitle: ['Pa_mSiKa', 'Electronics'],
     shortDescription: 'Explore cutting-edge devices and smart technology products.',
@@ -73,14 +69,11 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       '24-month comprehensive replacement warranty on flagship devices',
       'Hardware crypto wallets, enterprise laptops, and 5G connectivity',
       'Certified repair labs and genuine replacement components'
-    ],
-    stats: [
-      { value: '25,000+', label: 'Gadgets Delivered' },
-      { value: '24 Mo', label: 'Comprehensive Warranty' }
     ]
   },
   {
     id: 'motors',
+    listings: { category: 'Automobiles' },
     title: 'Pa_mSiKa Motors',
     displayTitle: ['Pa_mSiKa', 'Motors'],
     shortDescription: 'Discover premier vehicles and modern automotive mobility.',
@@ -95,10 +88,6 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       'Electric mobility options, hybrids, and heavy commercial fleet',
       'Integrated automotive financing with low fixed institutional rates',
       'Direct customs clearance and nationwide registration handling'
-    ],
-    stats: [
-      { value: '1,800+', label: 'Certified Vehicles' },
-      { value: '150-Pt', label: 'Inspection Guarantee' }
     ]
   },
   {
@@ -117,14 +106,11 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       'Verified salary benchmarks and transparent hiring timelines',
       'International scholarship tracking and fellowship mentorship',
       'AI-powered portfolio and CV optimization tools'
-    ],
-    stats: [
-      { value: '45,000+', label: 'Active Job Seekers' },
-      { value: '850+', label: 'Partner Employers' }
     ]
   },
   {
     id: 'dolo',
+    listings: {},
     title: 'Dolo Pamsika',
     displayTitle: ['Dolo', 'Pamsika'],
     shortDescription: 'Your premier community marketplace for buying and selling.',
@@ -139,10 +125,6 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
       'Integrated instant payments via Pa_mSiKa Pay and mobile money',
       'Reputation scoring with cryptographic seller verification',
       'Buyer protection program with dispute resolution escrows'
-    ],
-    stats: [
-      { value: '250,000+', label: 'Community Trades' },
-      { value: '99.8%', label: 'Positive Trust Rating' }
     ]
   }
 ];

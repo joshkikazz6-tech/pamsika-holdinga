@@ -1,6 +1,7 @@
-import React from 'react';
-import { X, ExternalLink, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, ExternalLink, CheckCircle2, Sparkles } from 'lucide-react';
 import { EcosystemService } from '../types/ecosystem.ts';
+import LiveListings from './LiveListings.tsx';
 
 interface LearnMoreModalProps {
   service: EcosystemService | null;
@@ -13,11 +14,28 @@ export default function LearnMoreModal({
   onClose,
   isDark = false
 }: LearnMoreModalProps) {
+  useEffect(() => {
+    if (!service) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [service, onClose]);
+
   if (!service) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md animate-in fade-in duration-200"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={service.title}
         className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-8 shadow-2xl border transition-all ${
           isDark
             ? 'bg-[#121622] text-slate-100 border-slate-700/80'
@@ -83,26 +101,8 @@ export default function LearnMoreModal({
             </div>
           </div>
 
-          {/* Metrics / Key Stats if available */}
-          {service.stats && service.stats.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              {service.stats.map((stat, idx) => (
-                <div
-                  key={idx}
-                  className={`p-4 rounded-2xl border text-center ${
-                    isDark ? 'bg-purple-950/20 border-purple-800/40' : 'bg-purple-50/60 border-purple-100'
-                  }`}
-                >
-                  <div className="text-2xl sm:text-3xl font-black text-[#5219ea] dark:text-purple-400">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Real listings from the marketplace */}
+          <LiveListings key={service.id} service={service} isDark={isDark} />
         </div>
 
         {/* Modal Footer Actions */}
