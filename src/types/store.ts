@@ -1,46 +1,34 @@
-﻿export type AppPlatform = 'Android' | 'iOS' | 'Web' | 'Windows' | 'macOS' | 'Linux';
+export type AppPlatform = 'Android' | 'iOS' | 'Web' | 'Windows' | 'macOS' | 'Linux';
 
 export interface AppDownload {
+  id: string;
   platform: AppPlatform;
-  /** Real link: Google Play, App Store, APK file, installer, or the web app address. */
+  /** 'file' = uploaded to our storage, 'link' = an external https address. */
+  kind: 'file' | 'link';
+  /** Ready-to-use address (for files this is the public storage URL). */
   url: string;
-  /** Optional button text, e.g. "Get it on Google Play". Defaults to the platform name. */
-  label?: string;
+  filePath?: string;
+  sizeBytes?: number;
+  sha256?: string;
 }
 
 export interface PaMsikaApp {
   id: string;
+  slug: string;
   name: string;
   tagline: string;
   category: string;
   developer: string;
   description: string;
-  /** Square icon, e.g. /assets/apps/my-app/icon.png (put files in public/assets/apps/). */
+  iconPath?: string;
   iconUrl?: string;
-  /** Screenshot images, e.g. /assets/apps/my-app/shot-1.png */
-  screenshots?: string[];
+  screenshotPaths: string[];
+  screenshots: string[];
   version?: string;
-  size?: string;
-  updatedAt?: string;
   whatsNew?: string;
-  /** Shows this app in the banner at the top of the store. */
-  featured?: boolean;
+  featured: boolean;
+  /** Drafts are only visible to admins. */
+  published: boolean;
+  updatedAt: string;
   downloads: AppDownload[];
 }
-
-/*
- * The store is empty on purpose. Add real apps here and they appear automatically:
- *
- * {
- *   id: 'msika-wa-nchito',
- *   name: 'Msika Wa Ntchito',
- *   tagline: 'Jobs, internships and scholarships',
- *   category: 'Careers',
- *   developer: 'Pa_mSiKa Holdings Ltd.',
- *   description: 'What the app does, in your own words.',
- *   iconUrl: '/assets/apps/msika-wa-nchito/icon.png',
- *   version: '1.0.0',
- *   downloads: [{ platform: 'Android', url: 'https://...' }],
- * },
- */
-export const PAMSIKA_APPS: PaMsikaApp[] = [];

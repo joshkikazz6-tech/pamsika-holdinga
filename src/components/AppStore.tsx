@@ -1,8 +1,27 @@
-﻿import React, { useMemo, useState } from 'react';
-import { Sun, Moon, Search, Download, ExternalLink, ArrowLeft, User, X, Store } from 'lucide-react';
-import { PAMSIKA_APPS, type PaMsikaApp } from '../types/store.ts';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Sun,
+  Moon,
+  Search,
+  Download,
+  ExternalLink,
+  ArrowLeft,
+  User,
+  X,
+  Store,
+  Plus,
+  Pencil,
+  Trash2,
+  Loader2,
+  Copy,
+  Check,
+} from 'lucide-react';
+import type { AppDownload, PaMsikaApp } from '../types/store.ts';
+import { deleteApp, fetchApps, formatBytes } from '../lib/appsApi.ts';
+import { useAuth } from '../lib/AuthContext.tsx';
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import ModalShell from './ModalShell.tsx';
+import AppEditorModal from './AppEditorModal.tsx';
 
 interface AppStoreProps {
   onNavigateHome: () => void;
@@ -16,6 +35,9 @@ interface AppStoreProps {
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5916ec] dark:focus-visible:outline-purple-400';
+
+const downloadLabel = (d: AppDownload) =>
+  d.platform === 'Android' ? (d.kind === 'file' ? 'Download APK' : 'Download for Android') : d.platform;
 
 function AppIcon({ app, className }: { app: PaMsikaApp; className: string }) {
   return (
@@ -31,6 +53,26 @@ function AppIcon({ app, className }: { app: PaMsikaApp; className: string }) {
   );
 }
 
+function CopyHash({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(value).then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+      aria-label="Copy checksum"
+      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5916ec] dark:text-purple-300 cursor-pointer"
+    >
+      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  );
+}
+
 export default function AppStore({
   onNavigateHome,
   onNavigateEcosystem,
@@ -39,28 +81,67 @@ export default function AppStore({
   onOpenContactModal,
   onOpenProfileModal,
 }: AppStoreProps) {
+  const auth = useAuth();
+  // The + button and edit controls are shown to admins on a two-factor session.
+  // This is only the interface; the database refuses everyone else regardless.
+  const isAdmin = auth.profile?.role === 'admin' && auth.aal === 'aal2';
+  const adminNeedsMfa = auth.profile?.role === 'admin' && !isAdmin;
+
+  const [apps, setApps] = useState<PaMsikaApp[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState<PaMsikaApp | null>(null);
+  const [editing, setEditing] = useState<PaMsikaApp | 'new' | null>(null);
 
-  const hasApps = PAMSIKA_APPS.length > 0;
-  const categories = useMemo(() => ['All', ...Array.from(new Set(PAMSIKA_APPS.map((a) => a.category)))], []);
-  const featured = PAMSIKA_APPS.find((a) => a.featured);
+  const load = useCallback(async () => {
+    try {
+      setApps(await fetchApps());
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
+  }, []);
+
+  // Reload when the admin state changes: admins also see drafts.
+  useEffect(() => {
+    load();
+  }, [load, isAdmin]);
+
+  const closeSelected = useCallback(() => setSelected(null), []);
+  const closeEditor = useCallback(() => setEditing(null), []);
+
+  const hasApps = apps.length > 0;
+  const categories = useMemo(() => ['All', ...Array.from(new Set(apps.map((a) => a.category)))], [apps]);
+  const featured = apps.find((a) => a.featured && a.published);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PAMSIKA_APPS.filter(
+    return apps.filter(
       (a) =>
         (category === 'All' || a.category === category) &&
         (!q || [a.name, a.tagline, a.description, a.category].some((t) => t.toLowerCase().includes(q))),
     );
-  }, [query, category]);
+  }, [apps, query, category]);
 
-  // One download = open it straight away; several = let the person choose in the details.
+  // One download = start it straight away; several = choose in the details.
   const onGet = (e: React.MouseEvent, app: PaMsikaApp) => {
     e.stopPropagation();
     if (app.downloads.length === 1) window.open(app.downloads[0].url, '_blank', 'noopener,noreferrer');
     else setSelected(app);
+  };
+
+  const onDelete = async (e: React.MouseEvent, app: PaMsikaApp) => {
+    e.stopPropagation();
+    if (!window.confirm(`Delete "${app.name}" and its files? This cannot be undone.`)) return;
+    try {
+      await deleteApp(app);
+      setNotice('');
+      await load();
+    } catch (err) {
+      setNotice((err as Error).message);
+    }
   };
 
   const pill = isDark
@@ -80,6 +161,8 @@ export default function AppStore({
         Get
       </button>
     );
+
+  const android = selected?.downloads.find((d) => d.platform === 'Android');
 
   return (
     <div
@@ -151,6 +234,11 @@ export default function AppStore({
             <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
               Download apps from the Pa_mSiKa ecosystem.
             </p>
+            {adminNeedsMfa && (
+              <p className="text-xs text-amber-600 dark:text-amber-300 mt-2">
+                Admin tools appear once you sign in with two-factor authentication.
+              </p>
+            )}
           </div>
 
           {hasApps && (
@@ -179,7 +267,31 @@ export default function AppStore({
           )}
         </div>
 
-        {!hasApps ? (
+        {notice && (
+          <p role="alert" className="text-sm rounded-xl p-3 mb-6 bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200">
+            {notice}
+          </p>
+        )}
+
+        {status === 'loading' ? (
+          <div className="py-24 flex justify-center text-slate-400" role="status" aria-label="Loading apps">
+            <Loader2 className="w-8 h-8 animate-spin" />
+          </div>
+        ) : status === 'error' ? (
+          <div className="py-24 flex flex-col items-center text-center">
+            <h2 className="text-xl font-bold">Could not load apps</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">Check your connection and try again.</p>
+            <button
+              onClick={() => {
+                setStatus('loading');
+                load();
+              }}
+              className={`mt-5 px-6 h-11 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white font-semibold text-sm cursor-pointer ${focusRing}`}
+            >
+              Try again
+            </button>
+          </div>
+        ) : !hasApps ? (
           /* ---------- Empty store ---------- */
           <div className="py-24 flex flex-col items-center text-center">
             <div className="w-20 h-20 rounded-3xl bg-[#5916ec]/10 text-[#5916ec] dark:text-purple-300 flex items-center justify-center mb-5">
@@ -187,14 +299,16 @@ export default function AppStore({
             </div>
             <h2 className="text-xl sm:text-2xl font-bold">No apps published yet</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-sm">
-              Our flagship apps will appear here as they launch.
+              {isAdmin ? 'Tap the + button to upload the first app.' : 'Our flagship apps will appear here as they launch.'}
             </p>
-            <button
-              onClick={onOpenContactModal}
-              className={`mt-6 px-6 h-11 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] font-semibold text-sm shadow-sm transition-all active:scale-95 cursor-pointer ${focusRing}`}
-            >
-              Get in Touch
-            </button>
+            {!isAdmin && (
+              <button
+                onClick={onOpenContactModal}
+                className={`mt-6 px-6 h-11 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] font-semibold text-sm shadow-sm transition-all active:scale-95 cursor-pointer ${focusRing}`}
+              >
+                Get in Touch
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -262,13 +376,39 @@ export default function AppStore({
                   <div
                     key={app.id}
                     onClick={() => setSelected(app)}
-                    className={`rounded-3xl p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:shadow-xl ${
+                    className={`relative rounded-3xl p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:shadow-xl ${
                       isDark ? 'bg-[#121622]/90 border-slate-700/70 hover:border-purple-500/50' : 'bg-white border-[#ecebf6] hover:border-[#5219ea]/30'
                     }`}
                   >
+                    {isAdmin && (
+                      <div className="absolute top-3 right-3 flex items-center gap-1">
+                        {!app.published && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+                            Draft
+                          </span>
+                        )}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditing(app);
+                          }}
+                          aria-label={`Edit ${app.name}`}
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#5916ec] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={(e) => onDelete(e, app)}
+                          aria-label={`Delete ${app.name}`}
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                     <div className="flex items-start gap-4">
                       <AppIcon app={app} className="w-16 h-16" />
-                      <div className="flex-1 min-w-0">
+                      <div className={`flex-1 min-w-0 ${isAdmin ? 'pr-16' : ''}`}>
                         <h3 className="font-bold text-base sm:text-lg leading-tight truncate">{app.name}</h3>
                         <div className="text-xs text-slate-400 mt-0.5">{app.developer}</div>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-2">{app.tagline}</p>
@@ -292,41 +432,51 @@ export default function AppStore({
         )}
       </main>
 
+      {/* ---------- Admin: floating upload button ---------- */}
+      {isAdmin && (
+        <button
+          onClick={() => setEditing('new')}
+          aria-label="Upload new app"
+          title="Upload new app"
+          className={`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white flex items-center justify-center shadow-[0_10px_24px_-4px_rgba(82,25,234,0.6)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
+        >
+          <Plus className="w-7 h-7" />
+        </button>
+      )}
+
       {/* ---------- App details ---------- */}
       {selected && (
         <ModalShell
           isDark={isDark}
           title={selected.name}
-          subtitle={`${selected.developer} · ${selected.category}`}
-          onClose={() => setSelected(null)}
+          subtitle={`${selected.developer} \u00b7 ${selected.category}`}
+          onClose={closeSelected}
           maxWidth="max-w-3xl"
         >
           <div className="flex items-start gap-4">
             <AppIcon app={selected} className="w-20 h-20 sm:w-24 sm:h-24" />
             <div className="min-w-0">
               <p className="text-sm text-slate-600 dark:text-slate-300">{selected.tagline}</p>
-              {(selected.version || selected.size || selected.updatedAt) && (
-                <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-xs">
-                  {selected.version && (
-                    <div>
-                      <div className="font-bold">{selected.version}</div>
-                      <div className="text-[11px] text-slate-400">Version</div>
-                    </div>
-                  )}
-                  {selected.size && (
-                    <div>
-                      <div className="font-bold">{selected.size}</div>
-                      <div className="text-[11px] text-slate-400">Size</div>
-                    </div>
-                  )}
-                  {selected.updatedAt && (
-                    <div>
-                      <div className="font-bold">{selected.updatedAt}</div>
-                      <div className="text-[11px] text-slate-400">Updated</div>
-                    </div>
-                  )}
+              <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-xs">
+                {selected.version && (
+                  <div>
+                    <div className="font-bold">{selected.version}</div>
+                    <div className="text-[11px] text-slate-400">Version</div>
+                  </div>
+                )}
+                {android?.sizeBytes && (
+                  <div>
+                    <div className="font-bold">{formatBytes(android.sizeBytes)}</div>
+                    <div className="text-[11px] text-slate-400">Size</div>
+                  </div>
+                )}
+                <div>
+                  <div className="font-bold">
+                    {new Date(selected.updatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                  </div>
+                  <div className="text-[11px] text-slate-400">Updated</div>
                 </div>
-              )}
+              </div>
             </div>
           </div>
 
@@ -338,21 +488,38 @@ export default function AppStore({
             ) : (
               selected.downloads.map((d) => (
                 <a
-                  key={d.platform + d.url}
+                  key={d.id}
                   href={d.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`px-6 py-2.5 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white font-bold text-sm shadow-md flex items-center gap-2 transition-all active:scale-95 ${focusRing}`}
                 >
                   <Download className="w-4 h-4" />
-                  <span>{d.label ?? d.platform}</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                  <span>{downloadLabel(d)}</span>
+                  {d.kind === 'link' && <ExternalLink className="w-3.5 h-3.5 opacity-70" />}
                 </a>
               ))
             )}
           </div>
 
-          {selected.screenshots && selected.screenshots.length > 0 && (
+          {android && (
+            <div className={`mt-6 rounded-2xl p-4 text-xs leading-relaxed ${isDark ? 'bg-slate-800/60' : 'bg-slate-50'}`}>
+              <div className="font-bold text-sm mb-1">Installing on Android</div>
+              <p className="text-slate-600 dark:text-slate-300">
+                Open the downloaded file from your notifications or the Downloads folder and tap Install. If Android asks,
+                allow your browser to install apps from this source.
+              </p>
+              {android.sha256 && (
+                <div className="mt-3">
+                  <div className="text-slate-400">SHA-256 checksum</div>
+                  <div className="font-mono text-[11px] break-all text-slate-600 dark:text-slate-300">{android.sha256}</div>
+                  <CopyHash value={android.sha256} />
+                </div>
+              )}
+            </div>
+          )}
+
+          {selected.screenshots.length > 0 && (
             <div className="mt-8">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Screenshots</h3>
               <div className="flex gap-3 overflow-x-auto pb-2">
@@ -379,8 +546,19 @@ export default function AppStore({
         </ModalShell>
       )}
 
+      {/* ---------- Admin: upload / edit ---------- */}
+      {isAdmin && editing && (
+        <AppEditorModal
+          isDark={isDark}
+          app={editing === 'new' ? undefined : editing}
+          categories={categories.filter((c) => c !== 'All')}
+          onClose={closeEditor}
+          onSaved={load}
+        />
+      )}
+
       <footer className="relative z-10 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 xl:px-16 py-4 flex items-center justify-between text-xs text-slate-400/80 dark:text-slate-500/80">
-        <div>© {new Date().getFullYear()} Pa_mSiKa Holdings Ltd.</div>
+        <div>&copy; {new Date().getFullYear()} Pa_mSiKa Holdings Ltd.</div>
         <div className="flex items-center gap-6">
           <button onClick={onNavigateHome} className="hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer">Home</button>
           <button onClick={onNavigateEcosystem} className="hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer">Ecosystem</button>
