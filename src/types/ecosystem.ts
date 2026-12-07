@@ -1,11 +1,20 @@
+/** The main button on a division's slide. */
+export interface ServiceAction {
+  label: string;
+  href: string;
+  /** 'external' opens another site in a new tab; 'internal' stays on this site. */
+  kind: 'external' | 'internal';
+}
+
+const MARKETPLACE_URL = 'https://pa-msika.onrender.com/';
+
 export interface EcosystemService {
   id: string;
   title: string;
   displayTitle: [string, string]; // e.g. ["Pa_mSiKa", "Fashion"]
   shortDescription: string;
   fullDescription: string;
-  secondaryButtonText: 'Visit Website' | 'Join';
-  externalUrl: string;
+  cta: ServiceAction;
   category: string;
   highlights: string[];
   /** Shows live marketplace listings for this division. Leave out when it is not on the marketplace. */
@@ -21,8 +30,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Shop the latest fashion trends and styles.',
     fullDescription:
       'Discover the latest fashion trends, clothing, footwear, and accessories. Find styles that express your personality with curated collections, bespoke tailoring, and fast regional delivery.',
-    secondaryButtonText: 'Visit Website',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Open Marketplace', href: MARKETPLACE_URL, kind: 'external' },
     category: 'Haute Couture & Streetwear',
     highlights: [
       'Curated collections from leading African and international designers',
@@ -39,8 +47,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Discover properties and premier real estate opportunities.',
     fullDescription:
       'Discover properties, explore real estate opportunities, and connect with property buyers, sellers, and renters. From prime commercial parcels to luxury residential developments.',
-    secondaryButtonText: 'Visit Website',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Open Marketplace', href: MARKETPLACE_URL, kind: 'external' },
     category: 'Property & Development',
     highlights: [
       'Verified land titles & blockchain-attested ownership deeds',
@@ -57,8 +64,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Explore cutting-edge devices and smart technology products.',
     fullDescription:
       'Explore electronic devices, smartphones, computers, accessories, and technology products. Factory-direct warranties, verified authenticity, and cutting-edge consumer tech.',
-    secondaryButtonText: 'Visit Website',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Open Marketplace', href: MARKETPLACE_URL, kind: 'external' },
     category: 'Consumer & Enterprise Tech',
     highlights: [
       'Official authorized distributor for top global tech brands',
@@ -75,8 +81,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Discover premier vehicles and modern automotive mobility.',
     fullDescription:
       'Discover vehicles and explore opportunities to buy and sell cars, motorcycles, and commercial transport. Certified mechanical inspections, transparent history, and financing.',
-    secondaryButtonText: 'Visit Website',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Open Marketplace', href: MARKETPLACE_URL, kind: 'external' },
     category: 'Automotive & Fleet',
     highlights: [
       '150-point technical certification on every inspected vehicle',
@@ -92,8 +97,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Find your next career opportunity, internship, or scholarship.',
     fullDescription:
       'Find your next opportunity. Explore jobs, internships, scholarships, and career opportunities from Malawi and around the world with verified employer credentials.',
-    secondaryButtonText: 'Visit Website',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Get the App', href: '#download/msika-wa-ntchito', kind: 'internal' },
     category: 'Careers & Talent Network',
     highlights: [
       'Direct pipeline to top corporate and institutional employers',
@@ -110,8 +114,7 @@ export const ECOSYSTEM_SERVICES: EcosystemService[] = [
     shortDescription: 'Your premier community marketplace for buying and selling.',
     fullDescription:
       'Your marketplace for buying and selling. Discover products, connect with verified sellers, and trade with ease across communities with instant escrow settlements.',
-    secondaryButtonText: 'Join',
-    externalUrl: 'https://pa-msika.onrender.com/',
+    cta: { label: 'Join the Marketplace', href: MARKETPLACE_URL, kind: 'external' },
     category: 'Decentralized Marketplace',
     highlights: [
       'Zero listing fees for independent merchants and local artisans',

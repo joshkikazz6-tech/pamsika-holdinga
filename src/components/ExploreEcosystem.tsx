@@ -3,7 +3,8 @@ import {
   Sun,
   Moon,
   ArrowRight,
-  Globe,
+  ArrowUpRight,
+  Download,
   ChevronLeft,
   ChevronRight,
   User,
@@ -15,7 +16,8 @@ import { ECOSYSTEM_SERVICES, type EcosystemService } from '../types/ecosystem.ts
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import LearnMoreModal from './LearnMoreModal.tsx';
 import { useAuth } from '../lib/AuthContext.tsx';
-import { fetchListings, warmUpMarketplace } from '../lib/marketplace.ts';
+import { fetchListings } from '../lib/marketplace.ts';
+import { useMarketplaceStatus } from '../lib/useMarketplaceStatus.ts';
 import ServiceShowcase from './ServiceShowcase.tsx';
 
 interface ExploreEcosystemProps {
@@ -60,10 +62,8 @@ export default function ExploreEcosystem({
   const [slide, setSlide] = useState<{ index: number; dir: 'left' | 'right' }>({ index: 0, dir: 'right' });
   const [modalService, setModalService] = useState<EcosystemService | null>(null);
 
-  // Starts waking the marketplace so its listings load quickly when someone opens Learn More.
-  useEffect(() => {
-    warmUpMarketplace();
-  }, []);
+  // Checks (and wakes) the marketplace so its listings and the button below are ready quickly.
+  const marketplaceStatus = useMarketplaceStatus();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
@@ -304,9 +304,10 @@ export default function ExploreEcosystem({
                 </button>
 
                 <a
-                  href={service.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={service.cta.href}
+                  {...(service.cta.kind === 'external'
+                    ? { target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${service.cta.label} (opens in a new tab)` }
+                    : {})}
                   style={{ height: 'clamp(2.5rem, 6.2vh, 3.5rem)', fontSize: 'clamp(0.8125rem, 1.9vh, 1rem)', paddingInline: 'clamp(0.75rem, 4.5cqw, 1.75rem)' }}
                   className={`inline-flex items-center gap-2 rounded-full border font-semibold whitespace-nowrap shadow-sm backdrop-blur-md transition-all active:scale-95 cursor-pointer ${focusRing} ${
                     isDark
@@ -314,10 +315,37 @@ export default function ExploreEcosystem({
                       : 'border-[#5219ea] text-[#5219ea] hover:bg-[#5219ea]/5 bg-white/70'
                   }`}
                 >
-                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2} />
-                  <span>{service.secondaryButtonText}</span>
+                  <span>{service.cta.label}</span>
+                  {service.cta.kind === 'external' ? (
+                    <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
+                  ) : (
+                    <Download className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
+                  )}
                 </a>
               </div>
+
+              {service.cta.kind === 'external' && marketplaceStatus !== 'checking' && (
+                <p
+                  role="status"
+                  className="mt-[clamp(0.4rem,1.4vh,0.9rem)] flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 [@media(max-height:520px)]:hidden"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      marketplaceStatus === 'online'
+                        ? 'bg-emerald-500'
+                        : marketplaceStatus === 'waking'
+                        ? 'bg-amber-500 motion-safe:animate-pulse'
+                        : 'bg-slate-400'
+                    }`}
+                  />
+                  {marketplaceStatus === 'online'
+                    ? 'Marketplace is online'
+                    : marketplaceStatus === 'waking'
+                    ? 'Marketplace is waking up. It may take a moment to open.'
+                    : 'Marketplace is unreachable right now'}
+                </p>
+              )}
             </div>
           </div>
 

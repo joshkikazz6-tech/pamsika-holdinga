@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, ExternalLink, CheckCircle2, Sparkles } from 'lucide-react';
+import { X, ExternalLink, Download, CheckCircle2, Sparkles } from 'lucide-react';
 import { EcosystemService } from '../types/ecosystem.ts';
 import LiveListings from './LiveListings.tsx';
 
@@ -115,13 +115,12 @@ export default function LearnMoreModal({
           </button>
 
           <a
-            href={service.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={service.cta.href}
+            {...(service.cta.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             className="px-7 py-3 rounded-full bg-[#5219ea] hover:bg-[#4311ce] text-white text-sm font-bold flex items-center gap-2 shadow-[0_4px_16px_rgba(82,25,234,0.35)] hover:shadow-[0_6px_20px_rgba(82,25,234,0.45)] transition-all active:scale-95 cursor-pointer"
           >
-            <span>{service.secondaryButtonText === 'Join' ? 'Join Marketplace' : 'Visit Official Portal'}</span>
-            <ExternalLink className="w-4 h-4" />
+            <span>{service.cta.label}</span>
+            {service.cta.kind === 'external' ? <ExternalLink className="w-4 h-4" /> : <Download className="w-4 h-4" />}
           </a>
         </div>
       </div>
