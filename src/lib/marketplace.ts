@@ -27,6 +27,8 @@ export const formatPrice = (n: number) => `MWK ${Math.round(n).toLocaleString('e
 export function imageUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string' || !raw.trim()) return undefined;
   const value = raw.trim();
+  // Photos stored inside the product record itself (base64). The page policy already allows data: images.
+  if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(value)) return value.length <= 8_000_000 ? value : undefined;
   if (value.startsWith('/')) return `${MARKETPLACE_ORIGIN}${value}`;
   try {
     const u = new URL(value);
