@@ -151,7 +151,7 @@ export default function LiveListings({ service, isDark }: LiveListingsProps) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-3">
-              {state.data.items.map((p) => (
+              {state.data.items.slice(0, 3).map((p) => (
                 <Tile
                   key={p.id}
                   href={productUrl(p.id)}
@@ -163,7 +163,7 @@ export default function LiveListings({ service, isDark }: LiveListingsProps) {
                 />
               ))}
             </div>
-            {state.data.total > state.data.items.length && (
+            {state.data.total > Math.min(3, state.data.items.length) && (
               <a
                 href={MARKETPLACE_ORIGIN}
                 target="_blank"

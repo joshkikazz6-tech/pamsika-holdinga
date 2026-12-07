@@ -57,7 +57,7 @@ export async function fetchListings(category: string | undefined, force = false)
   const hit = cache.get(key);
   if (!force && hit && Date.now() - hit.at < TTL_MS) return hit.data;
 
-  const params = new URLSearchParams({ per_page: '3', sort: 'views' });
+  const params = new URLSearchParams({ per_page: '5', sort: 'views' });
   if (category) params.set('category', category);
 
   const controller = new AbortController();

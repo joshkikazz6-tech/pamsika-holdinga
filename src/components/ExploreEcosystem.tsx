@@ -15,7 +15,8 @@ import { ECOSYSTEM_SERVICES, type EcosystemService } from '../types/ecosystem.ts
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import LearnMoreModal from './LearnMoreModal.tsx';
 import { useAuth } from '../lib/AuthContext.tsx';
-import { warmUpMarketplace } from '../lib/marketplace.ts';
+import { fetchListings, warmUpMarketplace } from '../lib/marketplace.ts';
+import ServiceShowcase from './ServiceShowcase.tsx';
 
 interface ExploreEcosystemProps {
   onNavigateHome: () => void;
@@ -34,11 +35,8 @@ const focusRing =
 const TOTAL = ECOSYSTEM_SERVICES.length;
 const clamp1 = (n: number) => Math.max(-1, Math.min(1, n));
 
-// Idle time (no click, key press or touch) before the next card shows automatically
-const AUTOPLAY_MS = 10_000;
-
 // Slide-in animation lives here so no other file has to change.
-// Reduced-motion users get no movement at all (including the floating illustration).
+// Reduced-motion users get no movement at all (including the floating showcase).
 const localCss = `
 @keyframes ecoInRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes ecoInLeft  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
@@ -62,7 +60,7 @@ export default function ExploreEcosystem({
   const [slide, setSlide] = useState<{ index: number; dir: 'left' | 'right' }>({ index: 0, dir: 'right' });
   const [modalService, setModalService] = useState<EcosystemService | null>(null);
 
-  // Starts waking the marketplace so listings load quickly when someone opens Learn More.
+  // Starts waking the marketplace so its listings load quickly when someone opens Learn More.
   useEffect(() => {
     warmUpMarketplace();
   }, []);
@@ -100,29 +98,6 @@ export default function ExploreEcosystem({
     return () => window.removeEventListener('keydown', onKey);
   }, [step, modalService]);
 
-  // Autoplay: after AUTOPLAY_MS without any press, show the next card (and keep looping).
-  // Any click, key press or touch restarts the countdown. Paused while the details dialog
-  // is open, while the tab is hidden, and for users who prefer reduced motion.
-  useEffect(() => {
-    if (modalService) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timer = 0;
-    const start = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (document.hidden) start();
-        else step(1); // index changes -> this effect re-runs and restarts the countdown
-      }, AUTOPLAY_MS);
-    };
-    const events = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
-    events.forEach((ev) => window.addEventListener(ev, start, { passive: true }));
-    start();
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((ev) => window.removeEventListener(ev, start));
-    };
-  }, [index, modalService, step]);
-
   // Illustration tilt: pointer devices only, no React re-renders, one DOM write per frame,
   // disabled for reduced-motion users.
   useEffect(() => {
@@ -152,13 +127,12 @@ export default function ExploreEcosystem({
     };
   }, []);
 
-  // Warm the cache for the neighbouring slides so the swap never shows a blank frame
+  // Fetch the live products for this slide and its neighbours ahead of time,
+  // so the next swap never shows an empty frame.
   useEffect(() => {
-    [index - 1, index + 1].forEach((i) => {
-      if (i >= 0 && i < TOTAL) {
-        const img = new Image();
-        img.src = ECOSYSTEM_SERVICES[i].illustration;
-      }
+    [index, index - 1, index + 1].forEach((i) => {
+      const svc = ECOSYSTEM_SERVICES[(i + TOTAL) % TOTAL];
+      if (svc.listings) fetchListings(svc.listings.category).catch(() => undefined);
     });
   }, [index]);
 
@@ -360,16 +334,7 @@ export default function ExploreEcosystem({
                     isDark ? 'bg-purple-600/30' : 'bg-[#9861dd]/25'
                   }`}
                 />
-                <img
-                  src={service.illustration}
-                  alt={`${service.title} showcase`}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  draggable={false}
-                  className={`relative w-full h-full object-contain rounded-3xl select-none pointer-events-none animate-subtle-float drop-shadow-[0_20px_45px_rgba(89,22,236,0.18)] ring-1 ${
-                    isDark ? 'ring-white/10' : 'ring-black/5'
-                  }`}
-                />
+                <ServiceShowcase service={service} isDark={isDark} />
               </div>
             </div>
           </div>
