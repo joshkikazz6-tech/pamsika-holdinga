@@ -19,6 +19,8 @@ import { useAuth } from '../lib/AuthContext.tsx';
 import { fetchListings } from '../lib/marketplace.ts';
 import { useMarketplaceStatus } from '../lib/useMarketplaceStatus.ts';
 import ServiceShowcase from './ServiceShowcase.tsx';
+import EcosystemMobile from './EcosystemMobile.tsx';
+import { useIsMobile } from '../lib/useIsMobile.ts';
 
 interface ExploreEcosystemProps {
   onNavigateHome: () => void;
@@ -49,7 +51,7 @@ const localCss = `
 }
 `;
 
-export default function ExploreEcosystem({
+function EcosystemSlides({
   onNavigateHome,
   isDark,
   onToggleTheme,
@@ -437,4 +439,10 @@ export default function ExploreEcosystem({
       <LearnMoreModal service={modalService} onClose={() => setModalService(null)} isDark={isDark} />
     </div>
   );
+}
+
+/** Phones (under 768px) get the scrolling list of division cards; larger screens keep the full-screen slides. */
+export default function ExploreEcosystem(props: ExploreEcosystemProps) {
+  const isMobile = useIsMobile();
+  return isMobile ? <EcosystemMobile {...props} /> : <EcosystemSlides {...props} />;
 }

@@ -20,6 +20,7 @@ import { useAuth } from '../lib/AuthContext.tsx';
 import PaMsikaLogo from './PaMsikaLogo.tsx';
 import ModalShell from './ModalShell.tsx';
 import AppEditorModal from './AppEditorModal.tsx';
+import MobileNav, { type MobileRoute } from './MobileNav.tsx';
 import InstallGuideModal from './InstallGuideModal.tsx';
 
 interface AppStoreProps {
@@ -285,17 +286,28 @@ export default function AppStore({
             </button>
             <button
               onClick={onOpenContactModal}
-              className={`px-5 h-10 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] font-semibold text-sm shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer ${focusRing}`}
+              className={`hidden md:inline-flex items-center px-5 h-10 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] font-semibold text-sm shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer ${focusRing}`}
             >
               Get in Touch
             </button>
             <button
               onClick={onOpenProfileModal}
               aria-label="Account"
-              className={`w-10 h-10 rounded-full bg-[#5916ec] hover:bg-[#4d0fd6] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(89,22,236,0.3)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
+              className={`hidden md:flex w-10 h-10 rounded-full bg-[#5916ec] hover:bg-[#4d0fd6] text-white items-center justify-center shadow-[0_4px_14px_rgba(89,22,236,0.3)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
             >
               <User className="w-[18px] h-[18px]" />
             </button>
+            <MobileNav
+              isDark={isDark}
+              signedIn={Boolean(auth.user)}
+              current="store"
+              onNavigate={(route: MobileRoute) => {
+                if (route === 'home') onNavigateHome();
+                else if (route === 'ecosystem') onNavigateEcosystem();
+              }}
+              onOpenContact={onOpenContactModal}
+              onOpenProfile={onOpenProfileModal}
+            />
           </div>
         </div>
       </header>

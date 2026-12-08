@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Moon, ArrowRight, User, Mail, Download } from 'lucide-react';
 import PaMsikaLogo from './PaMsikaLogo.tsx';
+import MobileNav from './MobileNav.tsx';
 
 type Route = 'home' | 'ecosystem' | 'store';
 
@@ -92,23 +93,16 @@ export default function HomePage({
 
           <button
             onClick={onOpenContact}
-            className={`hidden sm:inline-flex items-center h-10 px-5 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] text-sm font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer ${focusRing}`}
+            className={`hidden md:inline-flex items-center h-10 px-5 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] text-sm font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer ${focusRing}`}
           >
             Get in Touch
-          </button>
-          <button
-            onClick={onOpenContact}
-            aria-label="Get in touch"
-            className={`sm:hidden w-10 h-10 rounded-full bg-[#e8ad52] hover:bg-[#dda043] text-[#141723] flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer ${focusRing}`}
-          >
-            <Mail className="w-[18px] h-[18px]" />
           </button>
 
           <button
             onClick={onOpenProfile}
             aria-label={signedIn ? 'Your account' : 'Sign in'}
             title={signedIn ? 'Your account' : 'Sign in'}
-            className={`relative w-10 h-10 rounded-full bg-[#5916ec] hover:bg-[#4d0fd6] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(89,22,236,0.3)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
+            className={`relative hidden md:flex w-10 h-10 rounded-full bg-[#5916ec] hover:bg-[#4d0fd6] text-white items-center justify-center shadow-[0_4px_14px_rgba(89,22,236,0.3)] transition-all active:scale-95 cursor-pointer ${focusRing}`}
           >
             <User className="w-[18px] h-[18px]" />
             {signedIn && (
@@ -119,6 +113,15 @@ export default function HomePage({
               />
             )}
           </button>
+
+          <MobileNav
+            isDark={isDark}
+            signedIn={signedIn}
+            current="home"
+            onNavigate={onNavigate}
+            onOpenContact={onOpenContact}
+            onOpenProfile={onOpenProfile}
+          />
         </div>
       </header>
 
