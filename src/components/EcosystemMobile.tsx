@@ -1,21 +1,9 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Briefcase,
-  Car,
-  ChevronUp,
-  Download,
-  House,
-  Moon,
-  Smartphone,
-  Store,
-  Sun,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Briefcase, Car, ChevronUp, Download, House, Smartphone, Store } from 'lucide-react';
 import { ECOSYSTEM_SERVICES, type EcosystemService } from '../types/ecosystem.ts';
-import PaMsikaLogo from './PaMsikaLogo.tsx';
 import LearnMoreModal from './LearnMoreModal.tsx';
-import MobileNav, { type MobileRoute } from './MobileNav.tsx';
+import type { MobileRoute } from './MobileNav.tsx';
+import { IconBadge as Badge, MobileGlow, MobileHeader, type IconProps } from './MobileKit.tsx';
 import ServiceShowcase from './ServiceShowcase.tsx';
 import { useAuth } from '../lib/AuthContext.tsx';
 import { useMarketplaceStatus } from '../lib/useMarketplaceStatus.ts';
@@ -28,8 +16,6 @@ interface EcosystemMobileProps {
   onOpenContactModal: () => void;
   onOpenProfileModal: () => void;
 }
-
-type IconProps = { className?: string; strokeWidth?: number };
 
 /** Clothes hanger (the icon set has no hanger). */
 function HangerIcon({ className, strokeWidth = 1.8 }: IconProps) {
@@ -62,14 +48,8 @@ const ICONS: Record<string, ComponentType<IconProps>> = {
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5916ec] dark:focus-visible:outline-purple-400';
 
-/** Black circle with a gold ring and gold line icon, as in the design. */
 function IconBadge({ id }: { id: string }) {
-  const Icon = ICONS[id] ?? Store;
-  return (
-    <span className="w-12 h-12 shrink-0 rounded-full bg-black ring-2 ring-[#c59846]/80 shadow-md flex items-center justify-center">
-      <Icon className="w-6 h-6 text-[#e2bc54]" strokeWidth={1.6} />
-    </span>
-  );
+  return <Badge Icon={ICONS[id] ?? Store} />;
 }
 
 function DivisionCard({
@@ -104,7 +84,7 @@ function DivisionCard({
       </div>
 
       {/* Wide photo strip: live marketplace products, or the logo when there is nothing to show */}
-      <div className="relative mt-4 w-full aspect-[5/2]">
+      <div className="relative mt-4 w-full aspect-[4/3]">
         <ServiceShowcase service={service} isDark={isDark} variant="card" />
       </div>
 
@@ -176,46 +156,17 @@ export default function EcosystemMobile({
         isDark ? 'bg-[#0d0f17] text-slate-100' : 'bg-[#fdfafd] text-[#141723]'
       }`}
     >
-      {/* Soft lavender glow, top right */}
-      <div className="absolute inset-x-0 top-0 h-[560px] pointer-events-none select-none overflow-hidden [mask-image:linear-gradient(to_bottom,#000_45%,transparent)]" aria-hidden="true">
-        <div className={`absolute -top-28 -right-24 w-[22rem] h-[22rem] rounded-full ${isDark ? 'bg-purple-800/30' : 'bg-[#dccfff]/70'} blur-2xl`} />
-        <div className={`absolute top-24 -right-40 w-[26rem] h-[26rem] rounded-full ${isDark ? 'bg-purple-900/20' : 'bg-[#efe7ff]/80'} blur-3xl`} />
-      </div>
+      <MobileGlow isDark={isDark} />
 
-      <header
-        className={`sticky top-0 z-30 h-[72px] px-4 flex items-center justify-between gap-3 border-b backdrop-blur-md ${
-          isDark ? 'bg-[#0d0f17]/85 border-slate-800/80' : 'bg-white/85 border-black/[0.05]'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={onNavigateHome}
-          aria-label="Pa_mSiKa Holdings home"
-          className={`group rounded-lg cursor-pointer ${focusRing}`}
-        >
-          <PaMsikaLogo size="md" />
-        </button>
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-all active:scale-95 cursor-pointer ${focusRing} ${
-              isDark ? 'bg-slate-800 text-amber-300 hover:bg-slate-700' : 'bg-[#ece6f7] text-[#1e2029] hover:bg-[#e1daee]'
-            }`}
-          >
-            {isDark ? <Moon className="w-[19px] h-[19px]" /> : <Sun className="w-[19px] h-[19px]" />}
-          </button>
-          <MobileNav
-            isDark={isDark}
-            signedIn={Boolean(auth.user)}
-            current="ecosystem"
-            onNavigate={navigate}
-            onOpenContact={onOpenContactModal}
-            onOpenProfile={onOpenProfileModal}
-          />
-        </div>
-      </header>
+      <MobileHeader
+        isDark={isDark}
+        signedIn={Boolean(auth.user)}
+        current="ecosystem"
+        onToggleTheme={onToggleTheme}
+        onNavigate={navigate}
+        onOpenContact={onOpenContactModal}
+        onOpenProfile={onOpenProfileModal}
+      />
 
       <main className="relative z-10 px-4 pt-7 pb-28">
         <div className="w-16 h-1.5 rounded-full bg-[#5219ea] mb-4" />

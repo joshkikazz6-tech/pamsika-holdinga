@@ -156,9 +156,9 @@ export default function ServiceShowcase({ service, isDark, variant = 'hero' }: S
                 />
                 <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
                 {isCard ? (
-                  <div className="absolute left-3 bottom-2.5 max-w-[58%] space-y-1">
-                    <div className="text-white text-xs font-bold leading-snug line-clamp-1 drop-shadow">{p.name}</div>
-                    <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold text-[#5219ea] shadow">
+                  <div className="absolute left-4 bottom-4 max-w-[62%] space-y-1.5">
+                    <div className="text-white text-[15px] font-bold leading-snug line-clamp-2 drop-shadow">{p.name}</div>
+                    <span className="inline-block rounded-full bg-white px-3 py-1 text-sm font-extrabold text-[#5219ea] shadow">
                       {formatPrice(p.price)}
                     </span>
                   </div>
@@ -176,7 +176,7 @@ export default function ServiceShowcase({ service, isDark, variant = 'hero' }: S
 
           <span
             className={`absolute z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-black/45 backdrop-blur font-semibold text-white ${
-              isCard ? 'top-2.5 left-2.5 px-2.5 py-0.5 text-[10px]' : 'top-4 left-4 sm:top-6 sm:left-6 px-3 py-1 text-[11px] sm:text-xs'
+              isCard ? 'top-3 left-3 px-2.5 py-1 text-[11px]' : 'top-4 left-4 sm:top-6 sm:left-6 px-3 py-1 text-[11px] sm:text-xs'
             }`}
           >
             <span className="relative flex w-2 h-2" aria-hidden="true">
@@ -192,7 +192,7 @@ export default function ServiceShowcase({ service, isDark, variant = 'hero' }: S
                 type="button"
                 onClick={() => setActive((current - 1 + count) % count)}
                 aria-label="Previous product"
-                className="absolute z-10 left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-white"
+                className="absolute z-10 left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-white"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -200,7 +200,7 @@ export default function ServiceShowcase({ service, isDark, variant = 'hero' }: S
                 type="button"
                 onClick={() => setActive((current + 1) % count)}
                 aria-label="Next product"
-                className="absolute z-10 right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-white"
+                className="absolute z-10 right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-white"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -210,7 +210,7 @@ export default function ServiceShowcase({ service, isDark, variant = 'hero' }: S
           {count > 1 && (
             <div
               className={`absolute z-10 flex items-center ${
-                isCard ? 'bottom-1 right-12' : 'bottom-3 right-3 sm:bottom-5 sm:right-5'
+                isCard ? 'bottom-3 right-3' : 'bottom-3 right-3 sm:bottom-5 sm:right-5'
               }`}
             >
               {visible.map((p, i) => (

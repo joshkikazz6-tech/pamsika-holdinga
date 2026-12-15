@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Moon, ArrowRight, User, Mail, Download } from 'lucide-react';
 import PaMsikaLogo from './PaMsikaLogo.tsx';
-import MobileNav from './MobileNav.tsx';
+import HomeMobile from './HomeMobile.tsx';
+import { useIsMobile } from '../lib/useIsMobile.ts';
 
 type Route = 'home' | 'ecosystem' | 'store';
 
@@ -17,7 +18,7 @@ interface HomePageProps {
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5916ec] dark:focus-visible:outline-purple-400';
 
-export default function HomePage({
+function HomeDesktop({
   isDark,
   signedIn,
   onToggleTheme,
@@ -113,15 +114,6 @@ export default function HomePage({
               />
             )}
           </button>
-
-          <MobileNav
-            isDark={isDark}
-            signedIn={signedIn}
-            current="home"
-            onNavigate={onNavigate}
-            onOpenContact={onOpenContact}
-            onOpenProfile={onOpenProfile}
-          />
         </div>
       </header>
 
@@ -201,4 +193,10 @@ export default function HomePage({
       </footer>
     </div>
   );
+}
+
+/** Phones (under 768px) get the card layout; larger screens keep the full-screen welcome. */
+export default function HomePage(props: HomePageProps) {
+  const isMobile = useIsMobile();
+  return isMobile ? <HomeMobile {...props} /> : <HomeDesktop {...props} />;
 }
