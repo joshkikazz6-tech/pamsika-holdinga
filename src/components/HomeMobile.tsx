@@ -51,7 +51,19 @@ export default function HomeMobile({
         <div className="w-16 h-1.5 rounded-full bg-[#5219ea] mb-4" />
         <h1 className="text-[3.4rem] font-black tracking-[-0.045em] leading-none">Welcome</h1>
 
-        <ul className="mt-7 space-y-5">
+        {/* The round logo as the hero artwork */}
+        <div className="relative mt-5 mx-auto w-[min(64vw,16.5rem)] aspect-square" aria-hidden="true">
+          <div className={`absolute inset-[6%] rounded-full blur-[60px] ${isDark ? 'bg-purple-600/30' : 'bg-[#9861dd]/30'}`} />
+          <img
+            src="/assets/brand/hero_orb.png"
+            alt=""
+            decoding="async"
+            draggable={false}
+            className="relative w-full h-full object-contain animate-subtle-float drop-shadow-[0_20px_45px_rgba(89,22,236,0.25)] select-none"
+          />
+        </div>
+
+        <ul className="mt-8 space-y-5">
           <li>
             <article aria-labelledby="home-ecosystem" className={card}>
               <div className="flex items-center gap-3">
@@ -104,18 +116,6 @@ export default function HomeMobile({
             </article>
           </li>
         </ul>
-
-        {/* The round logo as the hero artwork */}
-        <div className="relative mt-10 mx-auto w-[min(78vw,20rem)] aspect-square" aria-hidden="true">
-          <div className={`absolute inset-[6%] rounded-full blur-[60px] ${isDark ? 'bg-purple-600/30' : 'bg-[#9861dd]/30'}`} />
-          <img
-            src="/assets/brand/hero_orb.png"
-            alt=""
-            decoding="async"
-            draggable={false}
-            className="relative w-full h-full object-contain animate-subtle-float drop-shadow-[0_20px_45px_rgba(89,22,236,0.25)] select-none"
-          />
-        </div>
 
         <p className="mt-8 text-center text-xs text-slate-400">&copy; {new Date().getFullYear()} Pa_mSiKa Holdings Ltd.</p>
       </main>
