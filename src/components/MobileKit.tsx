@@ -29,6 +29,7 @@ interface MobileHeaderProps {
   onNavigate: (route: MobileRoute) => void;
   onOpenContact: () => void;
   onOpenProfile: () => void;
+  variant?: 'default' | 'home';
 }
 
 /** Logo on the left; sun button and hamburger on the right. */
@@ -40,10 +41,13 @@ export function MobileHeader({
   onNavigate,
   onOpenContact,
   onOpenProfile,
+  variant = 'default',
 }: MobileHeaderProps) {
+  const home = variant === 'home';
+
   return (
     <header
-      className={`sticky top-0 z-30 h-[72px] px-4 flex items-center justify-between gap-3 border-b backdrop-blur-md ${
+      className={`sticky top-0 z-30 h-[72px] ${home ? 'px-3 min-[360px]:px-4' : 'px-4'} flex items-center justify-between gap-3 border-b backdrop-blur-md ${
         isDark ? 'bg-[#0d0f17]/85 border-slate-800/80' : 'bg-white/85 border-black/[0.05]'
       }`}
     >
@@ -53,9 +57,9 @@ export function MobileHeader({
         aria-label="Pa_mSiKa Holdings home"
         className={`group rounded-lg cursor-pointer ${focusRing}`}
       >
-        <PaMsikaLogo size="md" />
+        <PaMsikaLogo size="md" name={home ? 'Pa_mSiKA' : undefined} />
       </button>
-      <div className="flex items-center gap-2.5">
+      <div className={`flex items-center ${home ? 'gap-1.5 min-[360px]:gap-2.5' : 'gap-2.5'}`}>
         <button
           type="button"
           onClick={onToggleTheme}
@@ -73,6 +77,7 @@ export function MobileHeader({
           onNavigate={onNavigate}
           onOpenContact={onOpenContact}
           onOpenProfile={onOpenProfile}
+          solid={home}
         />
       </div>
     </header>

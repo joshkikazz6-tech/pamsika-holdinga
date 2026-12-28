@@ -13,6 +13,8 @@ interface MobileNavProps {
   onNavigate: (route: MobileRoute) => void;
   onOpenContact: () => void;
   onOpenProfile: () => void;
+  /** Solid purple circular button, used on the home page. */
+  solid?: boolean;
 }
 
 const ITEMS: { route: MobileRoute; label: string; Icon: typeof House }[] = [
@@ -33,7 +35,7 @@ const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5916ec]';
 
 /** Hamburger button plus the slide-in menu. Only visible on phones (hidden from 768px up). */
-export default function MobileNav({ isDark, signedIn, current, onNavigate, onOpenContact, onOpenProfile }: MobileNavProps) {
+export default function MobileNav({ isDark, signedIn, current, onNavigate, onOpenContact, onOpenProfile, solid = false }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -91,8 +93,12 @@ export default function MobileNav({ isDark, signedIn, current, onNavigate, onOpe
         aria-label="Open menu"
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`md:hidden w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center transition-all active:scale-95 cursor-pointer ${focusRing} ${
-          isDark ? 'bg-purple-500/15 text-purple-300 hover:bg-purple-500/25' : 'bg-[#ece6f7] text-[#5219ea] hover:bg-[#e1daee]'
+        className={`md:hidden w-11 h-11 shrink-0 flex items-center justify-center transition-all active:scale-95 cursor-pointer ${focusRing} ${
+          solid
+            ? 'rounded-full bg-[#560ef0] text-white hover:bg-[#4a0bd4] shadow-[0_6px_16px_-6px_rgba(86,14,240,0.6)]'
+            : isDark
+            ? 'rounded-2xl bg-purple-500/15 text-purple-300 hover:bg-purple-500/25'
+            : 'rounded-2xl bg-[#ece6f7] text-[#5219ea] hover:bg-[#e1daee]'
         }`}
       >
         <Menu className="w-6 h-6" strokeWidth={2.4} />

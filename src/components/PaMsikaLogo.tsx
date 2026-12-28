@@ -4,12 +4,14 @@ interface PaMsikaLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'header';
   className?: string;
   showText?: boolean;
+  name?: string;
 }
 
 export default function PaMsikaLogo({
   size = 'md',
   className = '',
   showText = true,
+  name = 'Pa_mSiKa',
 }: PaMsikaLogoProps) {
   // Dimension presets for the emblem badge
   const sizeMap = {
@@ -152,7 +154,7 @@ export default function PaMsikaLogo({
                 : 'text-[22px] sm:text-[24px]'
             }`}
           >
-            Pa_mSiKa
+            {name}
           </span>
 
           {/* Tracked Golden Subtitle */}
